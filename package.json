@@ -1,0 +1,17 @@
+{
+  "name": "anqu-gacha-remote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "暗区摸金王 · 带远程重置后台的静态抽卡模拟器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

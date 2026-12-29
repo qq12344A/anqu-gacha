@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>暗区摸金王 · 抽卡模拟器</title>
+  <meta name="description" content="收录 157 张藏品图的在线抽卡模拟器，按大金、中金、小金、机密、活动大金、理想国、钥匙分类展示，完整保留卡牌价格。">
+  <meta name="theme-color" content="#0b090a">
+  <link rel="icon" type="image/png" href="assets/brand/chibi.png">
+  <link rel="apple-touch-icon" href="assets/brand/chibi.png">
+  <link rel="preload" as="image" href="assets/brand/chibi.png">
+  <link rel="preload" as="image" href="assets/brand/zf-esports.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="assets/ui/safe-search.png">
+  <link rel="preload" as="image" href="assets/ui/safe-grid.png">
+</head>
+<body>
+  <div class="sky" id="sky" aria-hidden="true">
+    <span class="sky-paper sky-paper--one"></span>
+    <span class="sky-paper sky-paper--two"></span>
+    <svg class="sky-doodle sky-doodle--star-one" viewBox="0 0 200 200" focusable="false">
+      <path d="M100 10 124 64 183 68 137 105 151 163 100 131 49 163 63 105 17 68 76 64Z"/>
+      <path d="M100 38 114 77 155 80 123 105 133 145 100 123 67 145 77 105 45 80 86 77Z" opacity=".55"/>
+    </svg>
+    <svg class="sky-doodle sky-doodle--star-two" viewBox="0 0 200 200" focusable="false">
+      <path d="M100 8 127 63 188 69 141 107 153 168 100 136 47 168 59 107 12 69 73 63Z"/>
+    </svg>
+    <svg class="sky-doodle sky-doodle--note" viewBox="0 0 160 200" focusable="false">
+      <path d="M55 150V34l78 20v22L55 56"/>
+      <ellipse cx="35" cy="156" rx="24" ry="16" transform="rotate(-18 35 156)"/>
+      <ellipse cx="105" cy="176" rx="24" ry="16" transform="rotate(-18 105 176)"/>
+    </svg>
+    <svg class="sky-doodle sky-doodle--scribble" viewBox="0 0 380 180" focusable="false">
+      <path d="M8 104c22-55 45 19 74-23s36-52 61-11 31 49 55 13 28-51 59-19"/>
+      <path d="M20 136c34-18 42 25 77 0s50-32 80-4 34 20 58-3"/>
+      <path d="M92 28c20-11 37 2 32 18s-29 13-34-6 19-31 40-19"/>
+    </svg>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="ZF电竞 抽卡模拟器">
+        <span class="brand__mark" aria-hidden="true">
+          <img src="assets/brand/chibi.png" alt="">
+        </span>
+        <span class="brand__text">
+          <span class="brand__name" id="brand-name"><img src="assets/brand/zf-esports.png" alt="ZF电竞"></span>
+          <span class="brand__sub" id="brand-sub">GACHA SIMULATOR</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="功能">
+        <button class="navbtn" type="button" data-panel="collection">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="navbtn__label">图鉴</span>
+          <span class="navbtn__count" id="collection-count">0 / 0</span>
+        </button>
+        <button class="navbtn" type="button" data-panel="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <span class="navbtn__label">记录</span>
+        </button>
+        <button class="navbtn navbtn--quiet" type="button" id="reset-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 5v4h4"/></svg>
+          <span class="navbtn__label">重置</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="layout">
+      <section class="hero" aria-labelledby="site-title">
+        <p class="hero__eyebrow" id="site-eyebrow">ZF电竞 · GACHA</p>
+        <!-- 标题区域：正式标题请在 js/config.js 的 site.title 中修改；这里是未加载脚本时的默认文字 -->
+        <h1 class="hero__title" id="site-title">暗区摸金王</h1>
+        <p class="hero__tagline" id="site-tagline">在万千星芒之间，与命中注定的一张相遇。</p>
+        <p class="hero__categories" id="hero-categories" aria-label="卡池分类"></p>
+      </section>
+
+      <section class="stage" id="stage" aria-label="电子保险箱">
+        <span class="stage__aura" aria-hidden="true"></span>
+        <span class="stage__ring stage__ring--one" aria-hidden="true"></span>
+        <span class="stage__ring stage__ring--two" aria-hidden="true"></span>
+
+        <div class="stage__head">
+          <span class="stage__kicker" id="stage-kicker">电子保险箱</span>
+          <span class="stage__meta" id="stage-meta">等待祈愿</span>
+        </div>
+        <div class="results" id="results"></div>
+      </section>
+
+      <section class="controls" aria-label="祈愿操作">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat__head">
+              <label class="stat__label" id="currency-label" for="currency-input">星钻余额</label>
+              <button class="edition-switch" id="edition-switch" type="button" aria-label="切换版本" title="切换版本">
+                <span class="edition-switch__name" id="edition-name">高级版</span>
+                <span class="edition-switch__icon" aria-hidden="true">⇄</span>
+              </button>
+            </div>
+            <div class="stat__value">
+              <input class="currency-input" id="currency-input" name="currency" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" value="6,400" title="点击输入新的星钻余额，按回车确认">
+            </div>
+          </div>
+
+          <div class="stat stat--collection">
+            <div class="progress-head">
+              <span class="stat__label" id="collection-progress-label">图鉴收集进度</span>
+              <span class="progress-count"><strong id="progress-now">0</strong><span class="progress-total"> / <span id="progress-total">157</span></span></span>
+            </div>
+            <div class="progress" id="collection-progress" role="progressbar" aria-labelledby="collection-progress-label" aria-valuemin="0" aria-valuemax="157" aria-valuenow="0">
+              <span class="progress__bar" id="collection-bar"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions" id="gacha-actions">
+          <button class="btn btn--secondary" id="draw-one" type="button">
+            <span class="btn__label">单开</span>
+            <span class="btn__cost"><span class="cost-mark" aria-hidden="true">✦</span><span id="single-cost">160</span></span>
+          </button>
+          <button class="btn btn--primary" id="draw-many" type="button">
+            <span class="btn__label" id="multi-label">十连开锁</span>
+            <span class="btn__cost"><span class="cost-mark" aria-hidden="true">✦</span><span id="multi-cost">1,600</span></span>
+          </button>
+          <button class="btn btn--room" id="open-room" type="button">
+            <span class="btn__label">打开主客房</span>
+          </button>
+        </div>
+
+        <div class="actions actions--room" id="room-actions" hidden>
+          <button class="btn btn--secondary" id="room-shuffle" type="button">
+            <span class="btn__label">打乱</span>
+            <span class="btn__cost">重新发牌并盖回</span>
+          </button>
+          <button class="btn btn--secondary" id="room-cover" type="button">
+            <span class="btn__label">盖上牌</span>
+            <span class="btn__cost">全部盖回</span>
+          </button>
+          <button class="btn btn--secondary" id="room-record" type="button">
+            <span class="btn__label">翻牌记录</span>
+            <span class="btn__cost">查看本版记录</span>
+          </button>
+          <button class="btn btn--secondary btn--room-back" id="room-close" type="button">
+            <span class="btn__label">返回抽卡</span>
+            <span class="btn__cost">回到电子保险箱</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footer-title">暗区摸金王 · 抽卡模拟器</span>
+      <span id="footer-note">数据仅保存在当前浏览器</span>
+    </footer>
+  </div>
+
+  <dialog class="modal" id="panel-modal" aria-labelledby="modal-title">
+    <div class="modal__head">
+      <div class="modal__heading">
+        <span class="modal__eyebrow" id="modal-eyebrow">COLLECTION</span>
+        <h2 id="modal-title">藏品图鉴</h2>
+      </div>
+      <button class="icon-btn" id="modal-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body" id="modal-body"></div>
+  </dialog>
+
+  <aside class="bonus-banner" id="bonus-banner" role="status" aria-live="polite" hidden>
+    <span class="bonus-banner__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><path d="M11 11l8.5 8.5"/><path d="M15.5 15.5l2-2"/><path d="M18.5 18.5l2-2"/></svg>
+    </span>
+    <div class="bonus-banner__content">
+      <span class="bonus-banner__eyebrow">LUCKY KEY · BOSS BONUS</span>
+      <strong class="bonus-banner__title">恭喜老板！</strong>
+      <span class="bonus-banner__text" id="bonus-banner-text">抽取到钥匙，赠送十连一次</span>
+      <span class="bonus-banner__reward" id="bonus-banner-reward">星钻 +1,600</span>
+    </div>
+    <button class="bonus-banner__close" id="bonus-banner-close" type="button" aria-label="关闭钥匙奖励提示">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="live-region" aria-live="polite"></p>
+
+  <template id="safe-template">
+    <div class="safe-wrap" aria-hidden="true">
+      <svg class="safe" viewBox="0 0 360 300" focusable="false">
+        <defs>
+          <linearGradient id="safe-frame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5a3525"/>
+            <stop offset="0.5" stop-color="#3a2319"/>
+            <stop offset="1" stop-color="#1a1110"/>
+          </linearGradient>
+          <linearGradient id="safe-panel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3d261b"/>
+            <stop offset="0.55" stop-color="#2a1a15"/>
+            <stop offset="1" stop-color="#1a1210"/>
+          </linearGradient>
+          <linearGradient id="safe-brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#d4b074"/>
+            <stop offset="0.45" stop-color="#9e7642"/>
+            <stop offset="1" stop-color="#5d3e20"/>
+          </linearGradient>
+          <linearGradient id="safe-handle-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#523922"/>
+            <stop offset="0.4" stop-color="#b38f5c"/>
+            <stop offset="0.62" stop-color="#8e6a3e"/>
+            <stop offset="1" stop-color="#2f2117"/>
+          </linearGradient>
+          <linearGradient id="safe-button" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d4a65b"/>
+            <stop offset="0.55" stop-color="#a87639"/>
+            <stop offset="1" stop-color="#774c23"/>
+          </linearGradient>
+          <linearGradient id="safe-screen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b5bea3"/>
+            <stop offset="0.6" stop-color="#8f9a82"/>
+            <stop offset="1" stop-color="#6b7762"/>
+          </linearGradient>
+          <radialGradient id="safe-light" cx="0.2" cy="0.1" r="0.85">
+            <stop offset="0" stop-color="#ffd8a1" stop-opacity="0.16"/>
+            <stop offset="0.55" stop-color="#b06f3f" stop-opacity="0.04"/>
+            <stop offset="1" stop-color="#000000" stop-opacity="0.3"/>
+          </radialGradient>
+          <pattern id="safe-grain" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="1.2" cy="1.2" r="0.65" fill="#f0bf7d" opacity="0.18"/>
+            <circle cx="4.6" cy="3.4" r="0.5" fill="#000000" opacity="0.35"/>
+            <circle cx="5.6" cy="6" r="0.45" fill="#c07a47" opacity="0.22"/>
+          </pattern>
+          <pattern id="safe-lattice" width="20" height="26" patternUnits="userSpaceOnUse">
+            <path d="M0 13 L10 3 L20 13 L10 23 Z" fill="none" stroke="#b98c52" stroke-opacity="0.34" stroke-width="1"/>
+            <path d="M0 0 L10 13 L0 26 M20 0 L10 13 L20 26" fill="none" stroke="#6f4b2a" stroke-opacity="0.55" stroke-width="0.8"/>
+            <circle cx="10" cy="13" r="1.3" fill="#d1a364" opacity="0.55"/>
+          </pattern>
+        </defs>
+
+        <rect x="8" y="6" width="344" height="286" rx="8" fill="url(#safe-frame)" stroke="url(#safe-brass)" stroke-opacity="0.65" stroke-width="2"/>
+        <rect x="14" y="12" width="332" height="274" rx="5" fill="none" stroke="#0b0807" stroke-width="2" opacity="0.75"/>
+        <rect x="20" y="18" width="320" height="262" rx="4" fill="url(#safe-panel)" stroke="#160f0c" stroke-width="2"/>
+        <rect x="24" y="22" width="312" height="254" rx="3" fill="none" stroke="#d7a766" stroke-opacity="0.18" stroke-width="1"/>
+        <rect x="30" y="28" width="300" height="242" rx="2" fill="none" stroke="#090706" stroke-opacity="0.8" stroke-width="1.5"/>
+        <rect x="31.5" y="29.5" width="297" height="239" rx="1.5" fill="none" stroke="#d0a56c" stroke-opacity="0.07" stroke-width="1"/>
+
+        <g fill="#1b120e" stroke="#8f6b3e" stroke-opacity="0.45" stroke-width="1">
+          <circle cx="25" cy="23" r="3.2"/>
+          <circle cx="335" cy="23" r="3.2"/>
+          <circle cx="25" cy="273" r="3.2"/>
+          <circle cx="335" cy="273" r="3.2"/>
+        </g>
+
+        <g fill="#9a522d">
+          <path d="M31 42c18-12 36-5 40 9 4 13-10 24-26 21-16-3-22-17-14-30Z" opacity="0.12"/>
+          <path d="M296 200c14-7 27-2 30 11 3 12-8 22-21 21-13-1-19-10-16-20 2-7 4-10 7-12Z" opacity="0.1"/>
+          <path d="M70 248c14-6 25-1 28 8 3 9-7 16-19 15-12-1-17-8-14-15 1-3 2-6 5-8Z" opacity="0.09"/>
+        </g>
+
+        <g stroke="#d5ad73" stroke-opacity="0.12" stroke-width="0.8" fill="none">
+          <path d="M47 58l22 7M70 196l28-9M283 45l24 7M165 66l-6 17M300 250l18 4M112 62l-9 15"/>
+        </g>
+
+        <circle cx="96" cy="136" r="52" fill="#1b110d" stroke="#5c3e26" stroke-width="2" opacity="0.95"/>
+        <circle cx="96" cy="136" r="45" fill="url(#safe-handle-metal)" opacity="0.16"/>
+        <circle cx="96" cy="136" r="45" fill="none" stroke="#7f5e38" stroke-opacity="0.42" stroke-width="1.5"/>
+        <circle cx="96" cy="136" r="35" fill="none" stroke="#0e0a08" stroke-width="1.5" opacity="0.8"/>
+        <circle cx="96" cy="136" r="35" fill="none" stroke="#c49a61" stroke-opacity="0.16" stroke-width="1"/>
+        <rect x="85" y="92" width="23" height="92" rx="11.5" fill="#080706" opacity="0.55"/>
+        <rect x="81" y="87" width="25" height="94" rx="12.5" fill="url(#safe-handle-metal)" stroke="#a7804a" stroke-opacity="0.65" stroke-width="1"/>
+        <rect x="88" y="95" width="5" height="77" rx="2.5" fill="#f0d09a" opacity="0.22"/>
+        <circle cx="93.5" cy="102" r="9" fill="#5a4027" stroke="#d0a86f" stroke-opacity="0.28" stroke-width="1"/>
+        <circle cx="93.5" cy="102" r="3" fill="#17100c"/>
+
+        <rect x="146" y="90" width="35" height="88" rx="3" fill="#241710" stroke="#785a35" stroke-width="1.5"/>
+        <rect x="151" y="96" width="25" height="34" rx="1.5" fill="#1a110d" stroke="#9a7648" stroke-opacity="0.45" stroke-width="1"/>
+        <circle cx="163.5" cy="108" r="4" fill="#070605"/>
+        <rect x="162" y="111" width="3" height="11" rx="1.5" fill="#070605"/>
+        <rect x="151" y="137" width="25" height="33" rx="1.5" fill="#1d130f" stroke="#9a7648" stroke-opacity="0.35" stroke-width="1"/>
+        <circle cx="158" cy="148" r="2" fill="#7da26c" opacity="0.8"/>
+        <circle cx="168" cy="148" r="2" fill="#c78d4f" opacity="0.8"/>
+        <rect x="157" y="156" width="10" height="5" rx="1" fill="#080605" stroke="#6d4f2c" stroke-width="0.6"/>
+
+        <rect x="199" y="78" width="100" height="48" rx="3" fill="#1a110d" stroke="#82623b" stroke-width="1.5"/>
+        <rect x="205" y="84" width="88" height="36" rx="2" fill="url(#safe-screen)" stroke="#0b0907" stroke-width="1.5"/>
+        <rect x="205" y="84" width="88" height="36" rx="2" fill="none" stroke="#e3f0db" stroke-opacity="0.16" stroke-width="1"/>
+        <text x="247" y="106" text-anchor="middle" font-family="monospace" font-size="8.5" letter-spacing="0.1em" fill="#32432f">READY</text>
+        <circle class="safe__led" cx="286" cy="91" r="2" fill="#a4c989"/>
+
+        <rect x="197" y="132" width="104" height="94" rx="3" fill="#1e1410" stroke="#6d5232" stroke-width="1.5"/>
+        <g fill="url(#safe-button)" stroke="#3e2b17" stroke-width="0.9">
+          <rect x="206" y="140" width="24" height="16" rx="2.5"/>
+          <rect x="236" y="140" width="24" height="16" rx="2.5"/>
+          <rect x="266" y="140" width="24" height="16" rx="2.5"/>
+          <rect x="206" y="161" width="24" height="16" rx="2.5"/>
+          <rect x="236" y="161" width="24" height="16" rx="2.5"/>
+          <rect x="266" y="161" width="24" height="16" rx="2.5"/>
+          <rect x="206" y="182" width="24" height="16" rx="2.5"/>
+          <rect x="236" y="182" width="24" height="16" rx="2.5"/>
+          <rect x="266" y="182" width="24" height="16" rx="2.5"/>
+          <rect x="206" y="203" width="24" height="16" rx="2.5"/>
+          <rect x="236" y="203" width="24" height="16" rx="2.5"/>
+          <rect x="266" y="203" width="24" height="16" rx="2.5"/>
+        </g>
+        <g fill="#2d2010" font-family="monospace" font-size="6.5" font-weight="700" text-anchor="middle">
+          <text x="218" y="151">1</text>
+          <text x="248" y="151">2</text>
+          <text x="278" y="151">3</text>
+          <text x="218" y="172">4</text>
+          <text x="248" y="172">5</text>
+          <text x="278" y="172">6</text>
+          <text x="218" y="193">7</text>
+          <text x="248" y="193">8</text>
+          <text x="278" y="193">9</text>
+          <text x="218" y="214">*</text>
+          <text x="248" y="214">0</text>
+          <text x="278" y="214">#</text>
+        </g>
+
+        <rect x="38" y="236" width="284" height="25" rx="2" fill="#17100c" stroke="#6f5432" stroke-width="1.2"/>
+        <rect x="40.5" y="238" width="279" height="21" rx="1" fill="url(#safe-lattice)"/>
+        <line x1="39" y1="263" x2="321" y2="263" stroke="#976f3d" stroke-opacity="0.28" stroke-width="1"/>
+
+        <rect x="255" y="267" width="66" height="15" rx="2" fill="#2a1b12" stroke="#917044" stroke-opacity="0.65" stroke-width="1"/>
+        <path d="M266 270.2l1.4 2.9 3.2 0.4 -2.3 2.2 0.6 3.1 -2.9 -1.6 -2.9 1.6 0.6 -3.1 -2.3 -2.2 3.2 -0.4Z" fill="#c9a465" opacity="0.78"/>
+        <path d="M276 273.5h36M280 277h26" stroke="#c9a465" stroke-opacity="0.42" stroke-width="1"/>
+
+        <rect x="8" y="6" width="344" height="286" rx="8" fill="url(#safe-grain)" opacity="0.75" pointer-events="none"/>
+        <rect x="8" y="6" width="344" height="286" rx="8" fill="url(#safe-light)" opacity="0.7" pointer-events="none"/>
+      </svg>
+    </div>
+  </template>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/remote.js" defer></script>
+</body>
+</html>
