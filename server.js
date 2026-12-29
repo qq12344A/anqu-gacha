@@ -267,10 +267,23 @@ function handleAdminMessage(socket, message) {
   const command = String(message.command || '');
   const requestId = String(message.requestId || '');
   const targetId = String(message.clientId || '');
-  const allowed = new Set(['reset-current', 'reset-current-all', 'reset-all']);
+  const editionId = String(message.editionId || '');
+  const allowed = new Set([
+    'reset-current',
+    'reset-current-all',
+    'reset-all',
+    'set-edition',
+    'open-room',
+    'close-room'
+  ]);
 
   if (!allowed.has(command)) {
     sendJson(socket, { type: 'command-result', requestId, ok: false, message: '不支持的指令' });
+    return;
+  }
+
+  if (command === 'set-edition' && !/^[A-Za-z0-9_-]{1,40}$/.test(editionId)) {
+    sendJson(socket, { type: 'command-result', requestId, ok: false, message: '版本参数无效' });
     return;
   }
 
@@ -286,18 +299,28 @@ function handleAdminMessage(socket, message) {
     targets = [client];
   }
 
-  const clientCommand = command === 'reset-all' ? 'reset-all' : 'reset-current';
+  const clientCommand = command === 'reset-current-all' ? 'reset-current' : command;
+  const actionLabels = {
+    'reset-current': '重置当前版本',
+    'reset-all': '重置全部版本',
+    'reset-current-all': '全部在线客户重置当前版本',
+    'set-edition': '切换版本',
+    'open-room': '打开主客房',
+    'close-room': '返回抽卡'
+  };
   let sent = 0;
 
   targets.forEach((client) => {
     client.sockets.forEach((clientSocket) => {
       if (clientSocket.readyState !== WebSocket.OPEN) return;
-      sendJson(clientSocket, {
+      const payload = {
         type: 'command',
         command: clientCommand,
         commandId: crypto.randomUUID(),
         sentAt: Date.now()
-      });
+      };
+      if (clientCommand === 'set-edition') payload.editionId = editionId;
+      sendJson(clientSocket, payload);
       sent += 1;
     });
   });
@@ -306,7 +329,9 @@ function handleAdminMessage(socket, message) {
     type: 'command-result',
     requestId,
     ok: sent > 0,
-    message: sent > 0 ? `已发送重置指令（${sent} 个在线页面）` : '没有可接收指令的在线页面'
+    message: sent > 0
+      ? `已发送${actionLabels[command] || '指令'}（${sent} 个在线页面）`
+      : '没有可接收指令的在线页面'
   });
 }
 

@@ -550,6 +550,40 @@
       line-height: 1.5;
     }
 
+    .client__controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.022);
+    }
+
+    .control-group__label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--dim);
+      font-size: 9px;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+    }
+
+    .control-group__buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .control-group__buttons .btn {
+      flex: 1 1 auto;
+    }
+
     .client__foot {
       display: flex;
       align-items: center;
@@ -636,6 +670,7 @@
       .edition-grid { grid-template-columns: 1fr; }
       .client { padding: 16px; }
       .client__head { flex-direction: column; gap: 8px; }
+      .client__controls { grid-template-columns: 1fr; }
       .client__foot { align-items: flex-start; }
       .client__actions { width: 100%; }
       .client__actions .btn { flex: 1; }
@@ -1028,16 +1063,74 @@
             editionGrid.append(emptyEdition);
           }
 
-          const foot = document.createElement('div');
-          foot.className = 'client__foot';
+          const controls = document.createElement('div');
+          controls.className = 'client__controls';
 
-          const seen = document.createElement('span');
-          seen.className = 'client__seen';
-          const connectionCount = Number(client.connections) || 1;
-          seen.textContent = `最近同步 ${formatTime(client.lastSeen)} · ${connectionCount} 个页面`;
+          const versionGroup = document.createElement('div');
+          versionGroup.className = 'control-group';
+          const versionLabel = document.createElement('span');
+          versionLabel.className = 'control-group__label';
+          versionLabel.textContent = '切换版本';
+          const versionButtons = document.createElement('div');
+          versionButtons.className = 'control-group__buttons';
 
-          const actions = document.createElement('div');
-          actions.className = 'client__actions';
+          Object.entries(editions).forEach(([idKey, rawEdition]) => {
+            const edition = editionSummary(rawEdition);
+            if (!edition) return;
+            const button = document.createElement('button');
+            const isCurrent = idKey === activeId;
+            button.className = 'btn btn--ghost mini-btn';
+            button.type = 'button';
+            button.dataset.action = 'set-edition';
+            button.dataset.edition = idKey;
+            button.textContent = isCurrent ? `${edition.name}（当前）` : `切到${edition.name}`;
+            button.disabled = isCurrent;
+            if (isCurrent) button.title = '客户当前已经是这个版本';
+            versionButtons.append(button);
+          });
+
+          if (!versionButtons.children.length) {
+            const waiting = document.createElement('span');
+            waiting.className = 'client__seen';
+            waiting.textContent = '等待状态同步';
+            versionButtons.append(waiting);
+          }
+
+          versionGroup.append(versionLabel, versionButtons);
+
+          const roomGroup = document.createElement('div');
+          roomGroup.className = 'control-group';
+          const roomLabel = document.createElement('span');
+          roomLabel.className = 'control-group__label';
+          roomLabel.textContent = '主客房';
+          const roomButtons = document.createElement('div');
+          roomButtons.className = 'control-group__buttons';
+          const roomOpen = state.viewLabel === '主客房';
+
+          const openRoom = document.createElement('button');
+          openRoom.className = 'btn btn--primary mini-btn';
+          openRoom.type = 'button';
+          openRoom.dataset.action = 'open-room';
+          openRoom.textContent = '打开主客房';
+          openRoom.disabled = roomOpen;
+
+          const closeRoom = document.createElement('button');
+          closeRoom.className = 'btn btn--ghost mini-btn';
+          closeRoom.type = 'button';
+          closeRoom.dataset.action = 'close-room';
+          closeRoom.textContent = '返回抽卡';
+          closeRoom.disabled = !roomOpen;
+
+          roomButtons.append(openRoom, closeRoom);
+          roomGroup.append(roomLabel, roomButtons);
+
+          const resetGroup = document.createElement('div');
+          resetGroup.className = 'control-group';
+          const resetLabel = document.createElement('span');
+          resetLabel.className = 'control-group__label';
+          resetLabel.textContent = '重置数据';
+          const resetButtons = document.createElement('div');
+          resetButtons.className = 'control-group__buttons';
 
           const resetCurrent = document.createElement('button');
           resetCurrent.className = 'btn btn--danger mini-btn';
@@ -1052,26 +1145,44 @@
           resetAll.dataset.action = 'reset-all';
           resetAll.textContent = '重置全部版本';
 
-          actions.append(resetCurrent, resetAll);
-          foot.append(seen, actions);
-          card.append(head, editionGrid, foot);
+          resetButtons.append(resetCurrent, resetAll);
+          resetGroup.append(resetLabel, resetButtons);
+
+          controls.append(versionGroup, roomGroup, resetGroup);
+
+          const foot = document.createElement('div');
+          foot.className = 'client__foot';
+
+          const seen = document.createElement('span');
+          seen.className = 'client__seen';
+          const connectionCount = Number(client.connections) || 1;
+          seen.textContent = `最近同步 ${formatTime(client.lastSeen)} · ${connectionCount} 个页面`;
+
+          foot.append(seen);
+          card.append(head, editionGrid, controls, foot);
           clientsEl.append(card);
         });
       }
 
-      function commandClient(clientId, command, label) {
+      function commandClient(clientId, command, label, editionId = '') {
         if (!appState.socket || appState.socket.readyState !== WebSocket.OPEN) {
           showToast('后台未连接，无法发送指令');
           return;
         }
-        const actionLabel = command === 'reset-all' ? '重置全部版本' : '重置当前版本';
-        if (!window.confirm(`确定让「${label}」${actionLabel}吗？`)) return;
-        appState.socket.send(JSON.stringify({
+
+        if (command === 'reset-current' || command === 'reset-all') {
+          const actionLabel = command === 'reset-all' ? '重置全部版本' : '重置当前版本';
+          if (!window.confirm(`确定让「${label}」${actionLabel}吗？`)) return;
+        }
+
+        const payload = {
           type: 'command',
           command,
           clientId,
           requestId: `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-        }));
+        };
+        if (command === 'set-edition' && editionId) payload.editionId = editionId;
+        appState.socket.send(JSON.stringify(payload));
       }
 
       function buildBaseUrl() {
@@ -1203,7 +1314,12 @@
         if (!card) return;
         const client = appState.clients.find((item) => item.clientId === card.dataset.clientId);
         if (!client) return;
-        commandClient(client.clientId, button.dataset.action, clientDisplayName(client));
+        commandClient(
+          client.clientId,
+          button.dataset.action,
+          clientDisplayName(client),
+          button.dataset.edition || ''
+        );
       });
 
       updateClientLink();

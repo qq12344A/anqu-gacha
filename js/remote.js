@@ -156,6 +156,66 @@
     window.setTimeout(() => window.location.reload(), 80);
   }
 
+  function refreshStateSoon() {
+    window.setTimeout(() => sendState(true), 180);
+  }
+
+  function fallbackOpenRoom() {
+    if (document.querySelector('.room-card')) return;
+    const openButton = document.querySelector('#open-room');
+    if (!openButton) return;
+    openButton.click();
+    window.setTimeout(() => {
+      const input = document.querySelector('#room-password');
+      if (!input) return;
+      input.value = String((config.security && config.security.roomPassword) || '');
+      const confirm = document.querySelector('#modal-body .dialog-btn--primary');
+      if (confirm) confirm.click();
+    }, 150);
+  }
+
+  function handleCommand(message) {
+    const command = String(message.command || '');
+
+    if (command === 'reset-current' || command === 'reset-all') {
+      performReset(command);
+      return;
+    }
+
+    const api = window.__gachaRemote;
+
+    if (command === 'set-edition') {
+      const editionId = String(message.editionId || '');
+      if (!editionList.some((edition) => edition.id === editionId)) return;
+      if (api && typeof api.setEdition === 'function') {
+        api.setEdition(editionId);
+      } else {
+        writeLocal(activeStorageKey, editionId);
+        window.setTimeout(() => window.location.reload(), 80);
+        return;
+      }
+      refreshStateSoon();
+      return;
+    }
+
+    if (command === 'open-room') {
+      if (api && typeof api.openRoom === 'function') api.openRoom();
+      else fallbackOpenRoom();
+      refreshStateSoon();
+      return;
+    }
+
+    if (command === 'close-room') {
+      if (api && typeof api.closeRoom === 'function') {
+        api.closeRoom();
+      } else {
+        const closeButton = document.querySelector('#room-close');
+        if (closeButton) closeButton.click();
+      }
+      refreshStateSoon();
+    }
+  }
+
   let socket = null;
   let reconnectTimer = 0;
   let reconnectDelay = 1000;
@@ -225,7 +285,7 @@
         return;
       }
       if (message && message.type === 'command') {
-        performReset(message.command);
+        handleCommand(message);
       }
     });
 

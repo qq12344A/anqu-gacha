@@ -2162,6 +2162,32 @@
     });
   }
 
+  window.__gachaRemote = Object.freeze({
+    setEdition(editionId) {
+      if (!state) return false;
+      const next = editionMap.get(String(editionId));
+      if (!next) return false;
+      if (next.id === activeEdition.id) return true;
+      applyEditionSwitch(next);
+      return true;
+    },
+    openRoom() {
+      if (!state) return false;
+      if (!ensureRoomState()) return false;
+      cancelBusy();
+      hideKeyBonus();
+      const panel = $('#panel-modal');
+      if (panel && panel.open) panel.close();
+      if (viewMode !== 'room') openRoomView();
+      return true;
+    },
+    closeRoom() {
+      if (!state) return false;
+      if (viewMode === 'room') closeRoomView();
+      return true;
+    }
+  });
+
   renderIdle();
   syncUI();
 })();
